@@ -9,7 +9,7 @@ interface Product {
   title: string;
   image: Image;
   category: string;
-  description?: string;
+  description?: string | null;
   price?: number | null;
 }
 
