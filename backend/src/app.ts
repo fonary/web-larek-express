@@ -1,5 +1,6 @@
 import 'dotenv/config';
 
+import path from 'path';
 import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
@@ -14,4 +15,6 @@ app.use(express.json());
 mongoose.connect(process.env.DB_ADDRESS ?? '');
 
 app.use('/', productRoutes);
+app.use(express.static(path.join(__dirname, 'public')));
+
 app.listen(3000);
