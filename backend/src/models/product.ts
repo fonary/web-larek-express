@@ -13,6 +13,10 @@ interface Product {
   price?: number | null;
 }
 
+// interface ProductModel extends Model<Product> {
+//   getPriceProductsByIds: (ids: string[]) => Promise<Document<unknown, any, Product>>
+// }
+
 const imageSchema = new Schema<Image>({
   fileName: {
     type: String,
@@ -45,5 +49,9 @@ const productSchema = new Schema<Product>({
     default: null,
   },
 });
+
+// productSchema.static('getPriceProductsByIds', function getPriceProductsByIds(ids: string[]) {
+//   return this.find({ id: { $in: ids } }).select('price');
+// });
 
 export default model<Product>('product', productSchema);

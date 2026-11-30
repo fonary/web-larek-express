@@ -3,7 +3,7 @@ import { getProduct, createNewProduct } from '../controllers/products';
 
 const router = Router();
 
-router.get('/product', getProduct);
-router.post('/product', createNewProduct);
+router.get('/', getProduct);
+router.post('/', createNewProduct);
 
 export default router;

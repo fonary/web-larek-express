@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import cors from 'cors';
 
 import productRoutes from './routes/products';
+import orderRoutes from './routes/order';
 
 const app = express();
 
@@ -14,7 +15,8 @@ app.use(express.json());
 
 mongoose.connect(process.env.DB_ADDRESS ?? '');
 
-app.use('/', productRoutes);
+app.use('/product', productRoutes);
+app.use('/order', orderRoutes);
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.listen(3000);
