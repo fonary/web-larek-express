@@ -4,6 +4,7 @@ import path from 'path';
 import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
+import { errors } from 'celebrate';
 
 import productRoutes from './routes/products';
 import orderRoutes from './routes/order';
@@ -18,5 +19,7 @@ mongoose.connect(process.env.DB_ADDRESS ?? '');
 app.use('/product', productRoutes);
 app.use('/order', orderRoutes);
 app.use(express.static(path.join(__dirname, 'public')));
+
+app.use(errors());
 
 app.listen(3000);
