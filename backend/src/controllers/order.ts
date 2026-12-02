@@ -1,8 +1,9 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { simpleFaker } from '@faker-js/faker';
 import product from '../models/product';
+import { InternalServerError } from '../errors';
 
-const createOrder = async (req: Request, res: Response) => {
+const createOrder = async (req: Request, res: Response, next: NextFunction) => {
   const { total, items } = req.body as { total: number; items: string[] };
 
   try {
@@ -45,7 +46,8 @@ const createOrder = async (req: Request, res: Response) => {
     const orderId = simpleFaker.string.uuid();
     res.status(200).send({ id: orderId, total: totalCost });
   } catch (err) {
-    res.status(500).send(err);
+    next(new InternalServerError('Произошла внутренняя ошибка сервера'));
+    // res.status(500).send(err);
   }
 };
 
