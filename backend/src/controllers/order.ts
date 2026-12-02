@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { simpleFaker } from '@faker-js/faker';
 import product from '../models/product';
-import { InternalServerError } from '../errors';
+import { InternalServerError, BadRequestError } from '../errors';
 
 const createOrder = async (req: Request, res: Response, next: NextFunction) => {
   const { total, items } = req.body as { total: number; items: string[] };
@@ -18,28 +18,20 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
       productNotFound.delete(item._id.toString());
     });
 
-    const productsIdToString = (iterable: Iterable<string>): string => [...iterable].join(', ');
+    const iterToString = (iterable: Iterable<string>): string => [...iterable].join(', ');
 
     if (productNotFound.size > 0) {
-      res
-        .status(400)
-        .send({
-          message: `Товар с id ${productsIdToString(productNotFound)} не найден`,
-        });
+      next(new BadRequestError(`Товар с id ${iterToString(productNotFound)} не найден`));
       return;
     }
 
     if (productNotBuy.length > 0) {
-      res
-        .status(400)
-        .send({
-          message: `Товар с id ${productsIdToString(productNotBuy)} не продается`,
-        });
+      next(new BadRequestError(`Товар с id ${iterToString(productNotBuy)} не продается`));
       return;
     }
 
     if (total !== totalCost) {
-      res.status(400).send({ message: 'Неверная сумма заказа' });
+      next(new BadRequestError('Неверная сумма заказа'));
       return;
     }
 
@@ -47,7 +39,6 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
     res.status(200).send({ id: orderId, total: totalCost });
   } catch (err) {
     next(new InternalServerError('Произошла внутренняя ошибка сервера'));
-    // res.status(500).send(err);
   }
 };
 

@@ -7,11 +7,6 @@ const errorHandler = (error: any, _req: Request, res: Response, _next: NextFunct
     return;
   }
 
-  if (error instanceof Error && error.message.includes('E11000')) {
-    res.status(409).json({ message: 'Товар с таким заголовком уже существует' });
-    return;
-  }
-
   if (error.statusCode) {
     res.status(error.statusCode).json({ message: error.message });
     return;
