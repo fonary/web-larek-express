@@ -13,4 +13,18 @@ const orderSchema = Joi.object({
   items: Joi.array().items(Joi.string().required()),
 });
 
-export default celebrate({ [Segments.BODY]: orderSchema });
+const productSchema = Joi.object({
+  title: Joi.string().min(2).max(30).required(),
+  image: Joi.object({
+    fileName: Joi.string().required(),
+    originalName: Joi.string().required(),
+  }).required(),
+  category: Joi.string().required(),
+  description: Joi.string(),
+  price: Joi.number(),
+});
+
+const createOrderValidator = celebrate({ [Segments.BODY]: orderSchema });
+const createProductValidator = celebrate({ [Segments.BODY]: productSchema });
+
+export { createOrderValidator, createProductValidator };

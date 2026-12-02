@@ -20,7 +20,7 @@ const createNewProduct = async (req: Request, res: Response, next: NextFunction)
       image: req.body.image,
       category: req.body.category,
       description: req.body.description ?? '',
-      price: Number(req.body.price) ?? null,
+      price: req.body.price == null ? null : Number(req.body.price),
     });
     res.status(201).send(newProduct);
   } catch (err) {

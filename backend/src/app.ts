@@ -19,7 +19,7 @@ mongoose.connect(process.env.DB_ADDRESS ?? '');
 
 app.use('/product', productRoutes);
 app.use('/order', orderRoutes);
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.use(errors());
 app.use(errorHandler);

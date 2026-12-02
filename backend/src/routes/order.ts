@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import createOrderValidator from '../middlewares/validators';
+import { createOrderValidator } from '../middlewares/validators';
 
 import createOrder from '../controllers/order';
 

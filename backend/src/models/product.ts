@@ -13,33 +13,32 @@ interface Product {
   price?: number | null;
 }
 
-// interface ProductModel extends Model<Product> {
-//   getPriceProductsByIds: (ids: string[]) => Promise<Document<unknown, any, Product>>
-// }
-
 const imageSchema = new Schema<Image>({
   fileName: {
     type: String,
-    required: true,
+    required: [true, 'Поле "fileName" должно быть заполнено'],
   },
   originalName: {
     type: String,
-    required: true,
+    required: [true, 'Поле "originalName" должно быть заполнено'],
   },
 });
 
 const productSchema = new Schema<Product>({
   title: {
     type: String,
-    minlength: 2,
-    maxlength: 30,
-    required: true,
+    minlength: [2, 'Минимальная длина поля "title" - 2'],
+    maxlength: [30, 'Максимальная длина поля "title" - 30'],
+    required: [true, 'Поле "title" должно быть заполнено'],
     unique: true,
   },
-  image: imageSchema,
+  image: {
+    type: imageSchema,
+    required: [true, 'Поле "image" должно быть заполнено'],
+  },
   category: {
     type: String,
-    required: true,
+    required: [true, 'Поле "category" должно быть заполнено'],
   },
   description: {
     type: String,
@@ -49,9 +48,5 @@ const productSchema = new Schema<Product>({
     default: null,
   },
 });
-
-// productSchema.static('getPriceProductsByIds', function getPriceProductsByIds(ids: string[]) {
-//   return this.find({ id: { $in: ids } }).select('price');
-// });
 
 export default model<Product>('product', productSchema);
