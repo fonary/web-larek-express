@@ -29,6 +29,12 @@
         "ts": "never"
       }
     ],
+    "import/no-unresolved": [
+      "error",
+      {
+        "ignore": ["^dotenv(/config)?$"]
+      }
+    ],
     "no-underscore-dangle": [
       "error",
       {
