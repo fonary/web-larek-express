@@ -4,24 +4,30 @@ import path from 'path';
 import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
-
 import { errors } from 'celebrate';
+
+import { requestLogger, errorLogger } from './middlewares/logger';
 import errorHandler from './middlewares/error-handler';
-import productRoutes from './routes/products';
-import orderRoutes from './routes/order';
+import router from './routes';
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
+app.use(requestLogger);
+
 mongoose.connect(process.env.DB_ADDRESS ?? '');
 
-app.use('/product', productRoutes);
-app.use('/order', orderRoutes);
+app.use('/', router);
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
+app.use(errorLogger);
 app.use(errors());
 app.use(errorHandler);
+
+app.use('*', (_req, res) => {
+  res.status(404).json({ message: 'Ресурс не найден' });
+});
 
 app.listen(3000);

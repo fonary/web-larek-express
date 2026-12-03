@@ -10,7 +10,7 @@ const orderSchema = Joi.object({
     .required(),
   address: Joi.string().required(),
   total: Joi.number().required(),
-  items: Joi.array().items(Joi.string().required()),
+  items: Joi.array().items(Joi.string().required()).required(),
 });
 
 const productSchema = Joi.object({
