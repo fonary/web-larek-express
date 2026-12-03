@@ -10,7 +10,10 @@ const getProduct = async (_req: Request, res: Response, next: NextFunction) => {
       total: products.length,
     };
     res.status(200).send(data);
-  } catch (err) { next(new InternalServerError('Ошибка сервера')); }
+  } catch (err) {
+    return next(new InternalServerError('Ошибка сервера'));
+  }
+  return undefined;
 };
 
 const createNewProduct = async (req: Request, res: Response, next: NextFunction) => {
@@ -25,11 +28,11 @@ const createNewProduct = async (req: Request, res: Response, next: NextFunction)
     res.status(201).send(newProduct);
   } catch (err) {
     if (err instanceof Error && err.message.includes('E11000')) {
-      next(new ConflictError(err.message));
-      return;
+      return next(new ConflictError(err.message));
     }
-    next(new BadRequestError('Ошибка валидации данных при создании товара'));
+    return next(new BadRequestError('Ошибка валидации данных при создании товара'));
   }
+  return undefined;
 };
 
 export { getProduct, createNewProduct };

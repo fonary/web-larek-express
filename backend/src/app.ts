@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import cors from 'cors';
 import { errors } from 'celebrate';
 
+import config from './config';
 import { requestLogger, errorLogger } from './middlewares/logger';
 import errorHandler from './middlewares/error-handler';
 import router from './routes';
@@ -17,7 +18,7 @@ app.use(express.json());
 
 app.use(requestLogger);
 
-mongoose.connect(process.env.DB_ADDRESS ?? '');
+mongoose.connect(config.dbAddress);
 
 app.use('/', router);
 app.use(express.static(path.join(__dirname, '..', 'public')));
@@ -30,4 +31,4 @@ app.use('*', (_req, res) => {
   res.status(404).json({ message: 'Ресурс не найден' });
 });
 
-app.listen(3000);
+app.listen(config.port);

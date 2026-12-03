@@ -21,25 +21,23 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
     const iterToString = (iterable: Iterable<string>): string => [...iterable].join(', ');
 
     if (productNotFound.size > 0) {
-      next(new BadRequestError(`Товар с id ${iterToString(productNotFound)} не найден`));
-      return;
+      return next(new BadRequestError(`Товар с id ${iterToString(productNotFound)} не найден`));
     }
 
     if (productNotBuy.length > 0) {
-      next(new BadRequestError(`Товар с id ${iterToString(productNotBuy)} не продается`));
-      return;
+      return next(new BadRequestError(`Товар с id ${iterToString(productNotBuy)} не продается`));
     }
 
     if (total !== totalCost) {
-      next(new BadRequestError('Неверная сумма заказа'));
-      return;
+      return next(new BadRequestError('Неверная сумма заказа'));
     }
 
     const orderId = simpleFaker.string.uuid();
     res.status(200).send({ id: orderId, total: totalCost });
   } catch (err) {
-    next(new InternalServerError('Произошла внутренняя ошибка сервера'));
+    return next(new InternalServerError('Произошла внутренняя ошибка сервера'));
   }
+  return undefined;
 };
 
 export default createOrder;
