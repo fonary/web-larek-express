@@ -1,4 +1,6 @@
 import { Schema, model } from 'mongoose';
+import bcrypt from 'bcryptjs';
+import config from '../config';
 
 type Token = {
     token: string
@@ -33,8 +35,17 @@ const userSchema = new Schema<User>({
     type: String,
     minlength: [6, 'Минимальная длина поля "password" - 6'],
     required: [true, 'Поле "password" должно быть заполнено'],
+    select: false,
   },
-  tokens: [tokenSchema],
+  tokens: {
+    type: [tokenSchema],
+    select: false,
+  },
+});
+
+userSchema.pre('save', async function hashPassword() {
+  if (!this.isModified('password')) return;
+  this.password = await bcrypt.hash(this.password, config.saltRounds);
 });
 
 export default model<User>('user', userSchema);

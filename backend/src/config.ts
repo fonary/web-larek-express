@@ -5,7 +5,10 @@ const config = {
   uploadPathTemp: process.env.UPLOAD_PATH_TEMP ?? 'temp',
   originAllow: process.env.ORIGIN_ALLOW ?? 'http://localhost:5173',
   authRefreshTokenExpiry: process.env.AUTH_REFRESH_TOKEN_EXPIRY ?? '7d',
-  authAccessTokenExpiry: process.env.AUTH_ACCESS_TOKEN_EXPIRY ?? '1m',
+  authRefreshTokenSecret: process.env.AUTH_REFRESH_TOKEN_SECRET ?? '',
+  authAccessTokenExpiry: process.env.AUTH_ACCESS_TOKEN_EXPIRY ?? '10m',
+  authAccessTokenSecret: process.env.AUTH_ACCESS_TOKEN_SECRET ?? '',
+  saltRounds: parseInt(process.env.SALT_ROUNDS ?? '10', 10),
 };
 
 export default config;
