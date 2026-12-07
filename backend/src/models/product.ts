@@ -9,7 +9,7 @@ interface Product {
   title: string;
   image: Image;
   category: string;
-  description?: string | null;
+  description?: string;
   price?: number | null;
 }
 
@@ -42,6 +42,7 @@ const productSchema = new Schema<Product>({
   },
   description: {
     type: String,
+    default: '',
   },
   price: {
     type: Number,

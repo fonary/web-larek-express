@@ -1,13 +1,14 @@
 import { Router } from 'express';
+import { authHeaderValidator, registerValidator, loginValidator } from '../middlewares/validators';
 
 const router = Router();
 
-router.get('/token');
-router.get('/user');
-router.get('/logout');
+router.get('/token', authHeaderValidator);
+router.get('/user', authHeaderValidator);
+router.get('/logout', authHeaderValidator);
 
-router.post('/register');
-router.post('/login');
+router.post('/register', registerValidator);
+router.post('/login', loginValidator);
 
 export default router;
 // POST /auth/login — аутентификация пользователя
