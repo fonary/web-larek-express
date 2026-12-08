@@ -35,11 +35,6 @@ const loginSchema = Joi.object({
   password: Joi.string().required(),
 });
 
-const authHeaderSchema = Joi.object({
-  authorization: Joi.string().pattern(/^Bearer\s+/).required(),
-});
-
-export const authHeaderValidator = celebrate({ [Segments.HEADERS]: authHeaderSchema });
 export const createOrderValidator = celebrate({ [Segments.BODY]: orderSchema });
 export const createProductValidator = celebrate({ [Segments.BODY]: productSchema });
 export const registerValidator = celebrate({ [Segments.BODY]: registerSchema });
