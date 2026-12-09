@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import auth from '../middlewares/auth';
 import { registerValidator, loginValidator } from '../middlewares/validators';
+import { register } from '../controllers/auth';
 
 const router = Router();
 
@@ -8,7 +9,7 @@ router.get('/token', auth);
 router.get('/user', auth);
 router.get('/logout', auth);
 
-router.post('/register', registerValidator);
+router.post('/register', registerValidator, register);
 router.post('/login', loginValidator);
 
 export default router;

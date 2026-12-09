@@ -3,8 +3,8 @@ import { Request, Response, NextFunction } from 'express';
 import config from '../config';
 import { UnauthorizedError } from '../errors';
 
-interface SessionRequest extends Request {
-    user?: string | JwtPayload;
+export interface SessionRequest extends Request {
+    id?: string | JwtPayload;
 }
 
 export default (req: SessionRequest, _res: Response, next: NextFunction) => {
@@ -23,7 +23,7 @@ export default (req: SessionRequest, _res: Response, next: NextFunction) => {
     return next(new UnauthorizedError('Необходима авторизация'));
   }
 
-  req.user = payload;
+  req.id = payload;
 
   return next();
 };
