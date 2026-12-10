@@ -107,4 +107,51 @@ const login = async (req: Request, res: Response, next: NextFunction) => {
   return undefined;
 };
 
-export { register, login };
+const refreshAccessToken = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { refreshToken } = req.cookies;
+
+    if (!refreshToken) {
+      return next(new UnauthorizedError('Не валидный токен'));
+    }
+
+    const decoded = jwt.verify(
+      refreshToken,
+      config.authRefreshTokenSecret,
+    ) as { _id: string };
+
+    const userFound = await user.findById(decoded._id).select('+tokens');
+
+    if (!userFound) {
+      return next(new UnauthorizedError('Не валидный токен'));
+    }
+
+    const tokenExists = userFound.tokens.some(
+      (item) => item.token === refreshToken,
+    );
+
+    if (!tokenExists) {
+      return next(new UnauthorizedError('Не валидный токен'));
+    }
+
+    userFound.tokens = userFound.tokens.filter(
+      (item) => item.token !== refreshToken,
+    );
+
+    const { accessToken, refreshToken: newRefreshToken } = getTokens(userFound._id);
+
+    userFound.tokens.push({ token: newRefreshToken });
+    await userFound.save();
+
+    sendAuthResponse(res, 200, {
+      name: userFound.name,
+      email: userFound.email,
+      id: userFound.id,
+    }, accessToken, newRefreshToken);
+  } catch (error) {
+    return next(new UnauthorizedError('Не валидный токен'));
+  }
+  return undefined;
+};
+
+export { register, login, refreshAccessToken };

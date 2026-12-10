@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import auth from '../middlewares/auth';
 import { registerValidator, loginValidator } from '../middlewares/validators';
-import { login, register } from '../controllers/auth';
+import { login, register, refreshAccessToken } from '../controllers/auth';
 
 const router = Router();
 
-router.get('/token', auth);
+router.get('/token', auth, refreshAccessToken);
 router.get('/user', auth);
 router.get('/logout', auth);
 
