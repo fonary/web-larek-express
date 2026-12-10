@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import auth from '../middlewares/auth';
 import { registerValidator, loginValidator } from '../middlewares/validators';
-import { register } from '../controllers/auth';
+import { login, register } from '../controllers/auth';
 
 const router = Router();
 
@@ -10,7 +10,7 @@ router.get('/user', auth);
 router.get('/logout', auth);
 
 router.post('/register', registerValidator, register);
-router.post('/login', loginValidator);
+router.post('/login', loginValidator, login);
 
 export default router;
 // POST /auth/login — аутентификация пользователя
