@@ -8,6 +8,7 @@ import {
   BadRequestError, ConflictError, InternalServerError, NotFoundError, UnauthorizedError,
 } from '../errors';
 import user, { User } from '../models/user';
+import { SessionRequest } from '../middlewares/auth';
 
 interface AuthSuccessResponse {
   success: boolean;
@@ -187,6 +188,28 @@ const logout = async (req: Request, res: Response, next: NextFunction) => {
   return undefined;
 };
 
+const getCurrentUser = async (req: SessionRequest, res: Response, next: NextFunction) => {
+  try {
+    const findUser = await user.findById(req.id);
+
+    if (!findUser) {
+      return next(new NotFoundError('Пользователь по заданному id отсутствует в базе'));
+    }
+
+    res.status(200).send({
+      user: {
+        name: findUser.name,
+        email: findUser.email,
+        id: findUser.id,
+      },
+      success: true,
+    });
+  } catch (error) {
+    return next(new InternalServerError('Внутренняя ошибка сервера'));
+  }
+  return undefined;
+};
+
 export {
-  register, login, refreshAccessToken, logout,
+  register, login, refreshAccessToken, logout, getCurrentUser,
 };
