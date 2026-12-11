@@ -4,7 +4,9 @@ import ms from 'ms';
 import bcrypt from 'bcryptjs';
 import { Types } from 'mongoose';
 import config from '../config';
-import { BadRequestError, ConflictError, UnauthorizedError } from '../errors';
+import {
+  BadRequestError, ConflictError, InternalServerError, NotFoundError, UnauthorizedError,
+} from '../errors';
 import user, { User } from '../models/user';
 
 interface AuthSuccessResponse {
@@ -72,8 +74,8 @@ const register = async (req: Request, res: Response, next: NextFunction) => {
       return next(new ConflictError(err.message));
     }
     return next(
-      new BadRequestError(
-        'Ошибка валидации данных при регистрации пользователя',
+      new InternalServerError(
+        'Внутренняя ошибка сервера',
       ),
     );
   }
@@ -112,7 +114,7 @@ const refreshAccessToken = async (req: Request, res: Response, next: NextFunctio
     const { refreshToken } = req.cookies;
 
     if (!refreshToken) {
-      return next(new UnauthorizedError('Не валидный токен'));
+      return next(new UnauthorizedError('Невалидный токен'));
     }
 
     const decoded = jwt.verify(
@@ -123,7 +125,7 @@ const refreshAccessToken = async (req: Request, res: Response, next: NextFunctio
     const userFound = await user.findById(decoded._id).select('+tokens');
 
     if (!userFound) {
-      return next(new UnauthorizedError('Не валидный токен'));
+      return next(new UnauthorizedError('Невалидный токен'));
     }
 
     const tokenExists = userFound.tokens.some(
@@ -131,7 +133,7 @@ const refreshAccessToken = async (req: Request, res: Response, next: NextFunctio
     );
 
     if (!tokenExists) {
-      return next(new UnauthorizedError('Не валидный токен'));
+      return next(new UnauthorizedError('Невалидный токен'));
     }
 
     userFound.tokens = userFound.tokens.filter(
@@ -149,9 +151,42 @@ const refreshAccessToken = async (req: Request, res: Response, next: NextFunctio
       id: userFound.id,
     }, accessToken, newRefreshToken);
   } catch (error) {
-    return next(new UnauthorizedError('Не валидный токен'));
+    return next(new UnauthorizedError('Невалидный токен'));
   }
   return undefined;
 };
 
-export { register, login, refreshAccessToken };
+const logout = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { refreshToken } = req.cookies;
+    const decoded = jwt.decode(refreshToken) as { _id: string };
+
+    if (!decoded || !decoded._id) {
+      return next(new BadRequestError('Невалидный токен'));
+    }
+
+    const userFound = await user.findById(decoded._id).select('+tokens');
+    if (!userFound) {
+      return next(new NotFoundError('Пользователь не найден'));
+    }
+    userFound.tokens = userFound.tokens.filter((item) => item.token !== refreshToken);
+    await userFound.save();
+
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: false,
+      maxAge: 0,
+      path: '/',
+    });
+
+    res.status(200).send({ success: true });
+  } catch (error) {
+    return next(new InternalServerError('Внутренняя ошибка сервера'));
+  }
+  return undefined;
+};
+
+export {
+  register, login, refreshAccessToken, logout,
+};
