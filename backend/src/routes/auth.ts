@@ -16,9 +16,3 @@ router.post('/register', registerValidator, register);
 router.post('/login', loginValidator, login);
 
 export default router;
-// POST /auth/login — аутентификация пользователя
-// POST /auth/register — регистрация пользователя
-// GET /auth/token — выпуск новой пары access- и refresh-токенов,
-// получает httpOnly-куку c именем refreshToken
-// GET /auth/logout — выход пользователя
-// GET /auth/user — получение информации о текущем пользователе

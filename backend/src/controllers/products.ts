@@ -1,11 +1,16 @@
 import { Request, Response, NextFunction } from 'express';
-import product from '../models/product';
-import { InternalServerError, BadRequestError, ConflictError } from '../errors';
+import product, { Product } from '../models/product';
+import {
+  InternalServerError,
+  BadRequestError,
+  ConflictError,
+  NotFoundError,
+} from '../errors';
 
 const getProduct = async (_req: Request, res: Response, next: NextFunction) => {
   try {
     const products = await product.find({});
-    const data = {
+    const data: {items: Product[], total: number} = {
       items: [...products],
       total: products.length,
     };
@@ -18,7 +23,7 @@ const getProduct = async (_req: Request, res: Response, next: NextFunction) => {
 
 const createNewProduct = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const newProduct = await product.create({
+    const newProduct: Product = await product.create({
       title: req.body.title,
       image: req.body.image,
       category: req.body.category,
@@ -35,4 +40,30 @@ const createNewProduct = async (req: Request, res: Response, next: NextFunction)
   return undefined;
 };
 
-export { getProduct, createNewProduct };
+const updateProduct = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const updatedFieldsProduct: Partial<Product> = req.body;
+    const updatedProduct = await product.findByIdAndUpdate(
+      req.params.id,
+      updatedFieldsProduct,
+      { runValidators: true, new: true },
+    );
+
+    if (!updatedProduct) {
+      return next(new NotFoundError('Нет товара по заданному id'));
+    }
+
+    res.status(201).send(updatedProduct);
+  } catch (error) {
+    if (error instanceof Error && error.name === 'ValidationError') {
+      return next(new BadRequestError(error.message));
+    }
+    if (error instanceof Error && error.message.includes('E11000')) {
+      return next(new ConflictError('Товар с таким названием уже существует'));
+    }
+    return next(new InternalServerError('Ошибка сервера'));
+  }
+  return undefined;
+};
+
+export { getProduct, createNewProduct, updateProduct };

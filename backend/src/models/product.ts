@@ -5,7 +5,7 @@ type Image = {
   originalName: string;
 };
 
-interface Product {
+export interface Product {
   title: string;
   image: Image;
   category: string;

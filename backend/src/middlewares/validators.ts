@@ -35,7 +35,12 @@ const loginSchema = Joi.object({
   password: Joi.string().required(),
 });
 
+const productIdSchema = Joi.object({
+  id: Joi.string().required(),
+});
+
 export const createOrderValidator = celebrate({ [Segments.BODY]: orderSchema });
 export const createProductValidator = celebrate({ [Segments.BODY]: productSchema });
+export const productIdValidator = celebrate({ [Segments.PARAMS]: productIdSchema });
 export const registerValidator = celebrate({ [Segments.BODY]: registerSchema });
 export const loginValidator = celebrate({ [Segments.BODY]: loginSchema });
