@@ -66,4 +66,32 @@ const updateProduct = async (req: Request, res: Response, next: NextFunction) =>
   return undefined;
 };
 
-export { getProduct, createNewProduct, updateProduct };
+const deleteProduct = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const deletedProduct = await product.findByIdAndDelete(req.params.id);
+
+    if (!deletedProduct) {
+      return next(new NotFoundError('Нет товара по заданному id'));
+    }
+    const deletedProductResponse = {
+      _id: deletedProduct._id,
+      title: deletedProduct.title,
+      description: deletedProduct.description || '',
+      category: deletedProduct.category,
+      price: deletedProduct.price || null,
+      image: deletedProduct.image.fileName,
+    };
+
+    res.status(200).send(deletedProductResponse);
+  } catch (error) {
+    return next(new InternalServerError('Ошибка сервера'));
+  }
+  return undefined;
+};
+
+export {
+  getProduct,
+  createNewProduct,
+  updateProduct,
+  deleteProduct,
+};
