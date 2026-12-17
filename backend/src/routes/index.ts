@@ -8,5 +8,6 @@ const router = Router();
 router.use('/auth', authRouter);
 router.use('/product', productRoutes);
 router.use('/order', orderRoutes);
+router.use('/upload');
 
 export default router;

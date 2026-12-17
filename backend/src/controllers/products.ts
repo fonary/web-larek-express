@@ -73,16 +73,8 @@ const deleteProduct = async (req: Request, res: Response, next: NextFunction) =>
     if (!deletedProduct) {
       return next(new NotFoundError('Нет товара по заданному id'));
     }
-    const deletedProductResponse = {
-      _id: deletedProduct._id,
-      title: deletedProduct.title,
-      description: deletedProduct.description || '',
-      category: deletedProduct.category,
-      price: deletedProduct.price || null,
-      image: deletedProduct.image.fileName,
-    };
 
-    res.status(200).send(deletedProductResponse);
+    res.status(200).send(deletedProduct);
   } catch (error) {
     return next(new InternalServerError('Ошибка сервера'));
   }

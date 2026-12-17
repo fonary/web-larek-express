@@ -9,6 +9,7 @@ const config = {
   authAccessTokenExpiry: process.env.AUTH_ACCESS_TOKEN_EXPIRY ?? '10m',
   authAccessTokenSecret: process.env.AUTH_ACCESS_TOKEN_SECRET ?? '',
   saltRounds: parseInt(process.env.SALT_ROUNDS ?? '10', 10),
+  maxFileSizeMb: parseInt(process.env.MAX_FILE_SIZE_MB ?? '5', 10),
 };
 
 export default config;
