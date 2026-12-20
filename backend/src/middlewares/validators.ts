@@ -36,7 +36,7 @@ const loginSchema = Joi.object({
 });
 
 const productIdSchema = Joi.object({
-  id: Joi.string().required(),
+  id: Joi.string().hex().length(24).required(),
 });
 
 export const createOrderValidator = celebrate({ [Segments.BODY]: orderSchema });
