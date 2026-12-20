@@ -14,7 +14,7 @@ import router from './routes';
 const app = express();
 
 app.use(cors({
-  origin: 'http://localhost:5173',
+  origin: config.originAllow,
   credentials: true,
 }));
 app.use(express.json());
