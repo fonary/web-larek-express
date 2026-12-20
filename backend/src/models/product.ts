@@ -54,13 +54,15 @@ const productSchema = new Schema<Product>({
   },
 });
 
-productSchema.post('deleteOne', { document: true, query: false }, (doc) => {
-  const imagePath = path.join(config.uploadPath, doc.image.fileName);
+productSchema.post('findOneAndDelete', { document: true, query: false }, (doc: Product) => {
+  const { image } = doc;
+
+  const imagePath = path.join(config.uploadPath, image.fileName);
   fs.unlink(imagePath, (err) => {
     if (err && err.code !== 'ENOENT') {
       logger.error({
         message: 'Ошибка при удалении файла изображения',
-        fileName: doc.image.fileName,
+        fileName: image.fileName,
         error: err.message,
       });
     }

@@ -8,7 +8,7 @@ import {
 
 const router = Router();
 
-router.get('/token', auth, refreshAccessToken);
+router.get('/token', refreshAccessToken);
 router.get('/user', auth, getCurrentUser);
 router.get('/logout', auth, logout);
 
