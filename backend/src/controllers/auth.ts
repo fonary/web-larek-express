@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import ms from 'ms';
 import bcrypt from 'bcryptjs';
 import { Types } from 'mongoose';
-import config from '../config';
+import { config } from '../config';
 import {
   BadRequestError, ConflictError, InternalServerError, NotFoundError, UnauthorizedError,
 } from '../errors';

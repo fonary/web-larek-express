@@ -7,7 +7,7 @@ const uploadFile = (req: Request, res: Response, next: NextFunction) => {
       return next(new BadRequestError('Файл не был загружен'));
     }
 
-    const fileName = `/images/${req.file.filename}`;
+    const fileName = req.file.filename;
     const originalName = req.file.originalname;
 
     return res.status(201).json({

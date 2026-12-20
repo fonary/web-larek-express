@@ -15,4 +15,11 @@ const errorLogger = expressWinston.errorLogger({
   format: winston.format.json(),
 });
 
-export { requestLogger, errorLogger };
+const logger = winston.createLogger({
+  transports: [
+    new winston.transports.File({ filename: 'error.log' }),
+  ],
+  format: winston.format.json(),
+});
+
+export { requestLogger, errorLogger, logger };

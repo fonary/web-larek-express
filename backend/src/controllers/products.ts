@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import path from 'path';
 import product, { Product } from '../models/product';
 import {
   InternalServerError,
@@ -6,6 +7,8 @@ import {
   ConflictError,
   NotFoundError,
 } from '../errors';
+import copyFile from '../utils/files';
+import { config } from '../config';
 
 const getProduct = async (_req: Request, res: Response, next: NextFunction) => {
   try {
@@ -23,6 +26,17 @@ const getProduct = async (_req: Request, res: Response, next: NextFunction) => {
 
 const createNewProduct = async (req: Request, res: Response, next: NextFunction) => {
   try {
+    const { image } = req.body;
+
+    if (image?.fileName) {
+      const sourcePath = path.join(config.uploadPathTemp, image.fileName);
+      const destPath = path.join(config.uploadPath, image.fileName);
+
+      copyFile(sourcePath, destPath);
+
+      image.fileName = `/images/${image.fileName}`;
+    }
+
     const newProduct: Product = await product.create({
       title: req.body.title,
       image: req.body.image,
@@ -43,6 +57,17 @@ const createNewProduct = async (req: Request, res: Response, next: NextFunction)
 const updateProduct = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const updatedFieldsProduct: Partial<Product> = req.body;
+
+    if (updatedFieldsProduct.image?.fileName) {
+      const fileName = path.basename(updatedFieldsProduct.image.fileName);
+      const sourcePath = path.join(config.uploadPathTemp, fileName);
+      const destPath = path.join(config.uploadPath, fileName);
+
+      copyFile(sourcePath, destPath);
+
+      updatedFieldsProduct.image.fileName = `/images/${fileName}`;
+    }
+
     const updatedProduct = await product.findByIdAndUpdate(
       req.params.id,
       updatedFieldsProduct,

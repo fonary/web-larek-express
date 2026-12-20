@@ -1,6 +1,6 @@
 import { Schema, model } from 'mongoose';
 import bcrypt from 'bcryptjs';
-import config from '../config';
+import { config } from '../config';
 
 type Token = {
     token: string

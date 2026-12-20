@@ -1,6 +1,6 @@
 /* global Express */
 import multer from 'multer';
-import config from '../config';
+import { config } from '../config';
 import { BadRequestError } from '../errors';
 
 const fileFilter = (

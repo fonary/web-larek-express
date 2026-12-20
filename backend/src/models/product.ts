@@ -1,4 +1,8 @@
 import { Schema, model } from 'mongoose';
+import path from 'path';
+import fs from 'fs';
+import { config } from '../config';
+import { logger } from '../middlewares/logger';
 
 type Image = {
   fileName: string;
@@ -48,6 +52,19 @@ const productSchema = new Schema<Product>({
     type: Number,
     default: null,
   },
+});
+
+productSchema.post('deleteOne', { document: true, query: false }, (doc) => {
+  const imagePath = path.join(config.uploadPath, doc.image.fileName);
+  fs.unlink(imagePath, (err) => {
+    if (err && err.code !== 'ENOENT') {
+      logger.error({
+        message: 'Ошибка при удалении файла изображения',
+        fileName: doc.image.fileName,
+        error: err.message,
+      });
+    }
+  });
 });
 
 export default model<Product>('product', productSchema);
