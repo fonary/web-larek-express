@@ -8,6 +8,8 @@ const config = {
   dbAddress: process.env.DB_ADDRESS ?? '',
   uploadPath: path.join(publicPath, process.env.UPLOAD_PATH ?? 'images'),
   uploadPathTemp: path.join(publicPath, process.env.UPLOAD_PATH_TEMP ?? 'temp'),
+  maxAgeTempMs: parseInt(process.env.TEMP_FILE_TTL_MS ?? '360000', 10),
+  cronExpression: process.env.TEMP_CLEANUP_CRON ?? '* * * * *',
   originAllow: process.env.ORIGIN_ALLOW ?? 'http://localhost:5173',
   authRefreshTokenExpiry: process.env.AUTH_REFRESH_TOKEN_EXPIRY ?? '7d',
   authRefreshTokenSecret: process.env.AUTH_REFRESH_TOKEN_SECRET ?? '',
