@@ -29,12 +29,13 @@ const createNewProduct = async (req: Request, res: Response, next: NextFunction)
     const { image } = req.body;
 
     if (image?.fileName) {
+      const fileName = path.basename(image.fileName);
       const sourcePath = path.join(config.uploadPathTemp, image.fileName);
       const destPath = path.join(config.uploadPath, image.fileName);
 
       copyFile(sourcePath, destPath);
 
-      image.fileName = `/images/${image.fileName}`;
+      image.fileName = `/images/${fileName}`;
     }
 
     const newProduct: Product = await product.create({
