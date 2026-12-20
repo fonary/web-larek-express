@@ -7,7 +7,7 @@ import {
   ConflictError,
   NotFoundError,
 } from '../errors';
-import copyFile from '../utils/files';
+import { copyFile, deleteFile } from '../utils/files';
 import { config } from '../config';
 
 const getProduct = async (_req: Request, res: Response, next: NextFunction) => {
@@ -57,6 +57,11 @@ const createNewProduct = async (req: Request, res: Response, next: NextFunction)
 const updateProduct = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const updatedFieldsProduct: Partial<Product> = req.body;
+    const currentProduct = await product.findById(req.params.id);
+
+    if (!currentProduct) {
+      return next(new NotFoundError('Нет товара по заданному id'));
+    }
 
     if (updatedFieldsProduct.image?.fileName) {
       const fileName = path.basename(updatedFieldsProduct.image.fileName);
@@ -75,7 +80,14 @@ const updateProduct = async (req: Request, res: Response, next: NextFunction) =>
     );
 
     if (!updatedProduct) {
-      return next(new NotFoundError('Нет товара по заданному id'));
+      return next(new BadRequestError('Ошибка обновления продукта'));
+    }
+
+    if (
+      updatedProduct.image?.fileName
+      && updatedProduct.image.fileName !== currentProduct.image.fileName) {
+      const oldImagePath = path.join(config.uploadPath, currentProduct.image.fileName);
+      deleteFile(oldImagePath, currentProduct.image.fileName);
     }
 
     res.status(201).send(updatedProduct);

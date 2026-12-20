@@ -14,6 +14,18 @@ const copyFile = (sourcePath: string, destPath: string): void => {
   fs.copyFileSync(sourcePath, destPath);
 };
 
+const deleteFile = (sourcePath: string, fileName = ''): void => {
+  fs.unlink(sourcePath, (err) => {
+    if (err && err.code !== 'ENOENT') {
+      logger.error({
+        message: 'Ошибка при удалении файла изображения',
+        fileName,
+        error: err.message,
+      });
+    }
+  });
+};
+
 const cleanTempDir = (maxAgeMs: number): number => {
   const now = Date.now();
   let deleted = 0;
@@ -42,4 +54,4 @@ cron.schedule(config.cronExpression, () => {
   logger.info({ message: `Удалено ${deleted} файлов в папке temp` });
 });
 
-export default copyFile;
+export { copyFile, deleteFile };
