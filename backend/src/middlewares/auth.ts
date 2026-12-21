@@ -23,7 +23,7 @@ export default (req: SessionRequest, _res: Response, next: NextFunction) => {
     return next(new UnauthorizedError('Необходима авторизация'));
   }
 
-  req.id = payload;
+  req.id = (payload as JwtPayload)._id;
 
   return next();
 };
