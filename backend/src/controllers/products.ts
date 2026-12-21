@@ -50,7 +50,10 @@ const createNewProduct = async (req: Request, res: Response, next: NextFunction)
     if (err instanceof Error && err.message.includes('E11000')) {
       return next(new ConflictError(err.message));
     }
-    return next(new BadRequestError('Ошибка валидации данных при создании товара'));
+    if (err instanceof Error && err.name === 'ValidationError') {
+      return next(new BadRequestError('Ошибка валидации данных при создании товара'));
+    }
+    return next(new InternalServerError('Ошибка сервера'));
   }
   return undefined;
 };
@@ -93,11 +96,13 @@ const updateProduct = async (req: Request, res: Response, next: NextFunction) =>
 
     res.status(201).send(updatedProduct);
   } catch (error) {
-    if (error instanceof Error && error.name === 'ValidationError') {
-      return next(new BadRequestError(error.message));
-    }
-    if (error instanceof Error && error.message.includes('E11000')) {
-      return next(new ConflictError('Товар с таким названием уже существует'));
+    if (error instanceof Error) {
+      if (error.name === 'ValidationError') {
+        return next(new BadRequestError(error.message));
+      }
+      if (error.message.includes('E11000')) {
+        return next(new ConflictError('Товар с таким названием уже существует'));
+      }
     }
     return next(new InternalServerError('Ошибка сервера'));
   }

@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import ms from 'ms';
 import bcrypt from 'bcryptjs';
-import { Error as MongooseError, Types } from 'mongoose';
+import { Types } from 'mongoose';
 import { config } from '../config';
 import {
   BadRequestError, ConflictError, InternalServerError, NotFoundError, UnauthorizedError,
@@ -71,10 +71,10 @@ const register = async (req: Request, res: Response, next: NextFunction) => {
       id: newUser.id,
     }, accessToken, refreshToken);
   } catch (err) {
-    if (err instanceof MongooseError && err.message.includes('E11000')) {
+    if (err instanceof Error && err.message.includes('E11000')) {
       return next(new ConflictError(err.message));
     }
-    if (err instanceof MongooseError && err.name === 'ValidationError') {
+    if (err instanceof Error && err.name === 'ValidationError') {
       return next(new BadRequestError(err.message));
     }
     return next(
@@ -107,7 +107,7 @@ const login = async (req: Request, res: Response, next: NextFunction) => {
       email: userFound.email,
       id: userFound.id,
     }, accessToken, refreshToken);
-  } catch (error) {
+  } catch (_) {
     return next(new BadRequestError('Ошибка при авторизации'));
   }
   return undefined;
